@@ -90,7 +90,7 @@ const calcValue = (hand) => {
     let value = 0;
     let hasAce = 0;
     hand.forEach((card) => {
-        console.log(card);
+        // console.log(card);
         if (card.length === 3) {
             if (card[0] === 'A') {
                 hasAce += 1
@@ -118,12 +118,18 @@ const hitPlayer = () => {
     newCardNode.innerHTML = newCard;
     PLAYER.append(newCardNode)
     let handValue = calcValue(playerHand);
-    console.log(handValue);
+    // console.log(handValue);
 
     if (handValue > 21 && playerHand.includes('A')) {
         handValue -= 10;
     } else if (handValue > 21) {
-        console.log(handValue, 'BUST!')
+        // const hiddenCard = DEALER.children[0];
+        // hiddenCard.classList.remove("back");
+        // hiddenCard.innerHTML = dealerHand[0];
+        flipDealer();
+        disableButtons();
+
+        console.log(handValue, playerHand, 'Player BUSTS!');
         alert("bust")
     }
 
@@ -134,35 +140,53 @@ const hitPlayer = () => {
 const decideWinner = async () => {
     let dealerValue = await calcValue(dealerHand);
     let playerValue = await calcValue(playerHand);
+    // await console.log(dealerHand);
 
-    alert(`Dealer has ${dealerValue} and you have ${playerValue}`)
-    dealerValue > playerValue ? alert("dealer wins!") : alert("player wins!")
+    disableButtons();
+    // alert()
+    if (dealerValue > playerValue) {
+        console.log(dealerValue, dealerHand, playerValue, playerHand)
+        alert(`Dealer has ${dealerValue} and you have ${playerValue}, dealer wins!`)
+    }
+    else if (dealerValue === playerValue) {
+        console.log(dealerValue, dealerHand, playerValue, playerHand)
+        alert(`Dealer has ${dealerValue} and you have ${playerValue}. PUSH! Hit "NEW HAND" to play again`)
+    }
+    else {
+        console.log(dealerValue, dealerHand, playerValue, playerHand)
+        alert(`Dealer has ${dealerValue} and you have ${playerValue}, YOU WON!`)
+    }
 }
 
 const hitDealer = async () => {
     //flip green card
-    const hiddenCard = DEALER.children[0];
-    hiddenCard.classList.remove("back");
-    hiddenCard.innerHTML = dealerHand[0]
+    flipDealer();
+    // const hiddenCard = DEALER.children[0];
+    // hiddenCard.classList.remove("back");
+    // hiddenCard.innerHTML = dealerHand[0]
 
     //calculate hand value
-    let handValue = await calcValue(dealerHand)
+    let handValue = await calcValue(dealerHand);
+    disableButtons();
     if (handValue < 16) {
         let newCard = pullCard()
         dealerHand.push(newCard)
         const newCardNode = CARD_MODEL.cloneNode(true);
         newCardNode.innerHTML = newCard;
         DEALER.append(newCardNode);
-        let handValue = await calcValue(dealerHand)
+        handValue = await calcValue(dealerHand)
     }
 
     if (handValue < 16) {
         hitDealer();
     }
     else if (handValue === 21) {
+
+        console.log(handValue, dealerHand);
         alert("dealer wins! Dealer has 21")
     } else if (handValue > 21) {
-        console.log(handValue, 'BUST!')
+
+        console.log(handValue, dealerHand, 'Dealer BUSTS!')
         alert("dealer busts")
     }
     else {
@@ -173,24 +197,39 @@ const hitDealer = async () => {
 
 
 const clearHands = () => {
-    while (dealerHand.children.length > 0) {
-        dealerHand.children[0].remove()
+    while (DEALER.children.length > 0) {
+        DEALER.children[0].remove()
     }
-    while (playerHand.children.length > 0) {
-        playerHand.children[0].remove()
+    while (PLAYER.children.length > 0) {
+        PLAYER.children[0].remove()
     }
 }
 
 
 const nextHand = () => {
-    playerHand = [];
     clearHands();
+    playerHand = [];
     dealerHand = [];
     dealHands();
+    enableButtons();
+
 }
 
 
+const flipDealer = () => {
+    const hiddenCard = DEALER.children[0];
+    hiddenCard.classList.remove("back");
+    hiddenCard.innerHTML = dealerHand[0];
+}
 
+const disableButtons = () => {
+    document.getElementById("hit-button").disabled = true;
+    document.getElementById("pass-button").disabled = true;
+}
+const enableButtons = () => {
+    document.getElementById("hit-button").disabled = false;
+    document.getElementById("pass-button").disabled = false;
+}
 
 
 HIT_BUTTON.addEventListener('click', hitPlayer);
