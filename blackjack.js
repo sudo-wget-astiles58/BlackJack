@@ -182,7 +182,7 @@ const hitDealer = async () => {
     }
     else if (handValue === 21) {
 
-        console.log(handValue, dealerHand);
+        console.log(handValue, dealerHand, playerHand);
         alert("dealer wins! Dealer has 21")
     } else if (handValue > 21) {
 
@@ -204,8 +204,6 @@ const clearHands = () => {
         PLAYER.children[0].remove()
     }
 }
-
-
 const nextHand = () => {
     clearHands();
     playerHand = [];
@@ -214,14 +212,11 @@ const nextHand = () => {
     enableButtons();
 
 }
-
-
 const flipDealer = () => {
     const hiddenCard = DEALER.children[0];
     hiddenCard.classList.remove("back");
     hiddenCard.innerHTML = dealerHand[0];
 }
-
 const disableButtons = () => {
     document.getElementById("hit-button").disabled = true;
     document.getElementById("pass-button").disabled = true;
